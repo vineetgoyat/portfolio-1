@@ -76,6 +76,8 @@ canvas#entry{position:fixed;top:0;left:0;width:100%;height:100%;display:block;}
 
 .enter-btn{
   pointer-events:all;
+  display:inline-block;
+  text-decoration:none;
   font-family:'Noto Serif JP',serif;
   font-weight:300;
   font-size:clamp(11px,1.4vw,14px);
@@ -131,7 +133,7 @@ canvas#entry{position:fixed;top:0;left:0;width:100%;height:100%;display:block;}
     <div class="inst-row"><span class="dot"></span>Click the <em style="color:rgba(200,220,255,0.8)">&nbsp;Clouds&nbsp;</em> to trace the Journey<span class="dot"></span></div>
   </div>
 
-  <button class="enter-btn" id="enterBtn">入る &nbsp;·&nbsp; ENTER</button>
+  <a class="enter-btn" id="enterBtn" href="main-4.html">入る &nbsp;·&nbsp; ENTER</a>
 </div>
 
 <div class="corner-jp tl">詩 &nbsp; Portfolio</div>
@@ -397,8 +399,8 @@ document.getElementById('enterBtn').addEventListener('click', () => {
   const ov = document.getElementById('transOverlay');
   ov.classList.add('fade');
   setTimeout(() => {
-    const base = window.location.href.replace(/index\.html.*$/, '').replace(/\?.*$/, '');
-    window.location.href = base + (base.endsWith('/') ? '' : '/') + 'main.html';
+    const base = window.location.href.replace(/index-5\.html.*$/, '').replace(/\?.*$/, '');
+    window.location.href = base + (base.endsWith('/') ? '' : '/') + 'main-4.html';
   }, 1300);
 });
 </script>
