@@ -1,0 +1,1101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vineet Goyat — 作品集</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@200;300;400&family=Cinzel:wght@300;400&family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&display=swap');
+
+*{margin:0;padding:0;box-sizing:border-box;}
+html,body{width:100%;height:100%;overflow:hidden;background:#000;}
+
+#mainCanvas{position:fixed;top:0;left:0;width:100%;height:100%;display:block;cursor:default;}
+
+/* Corner labels */
+.corner{position:fixed;font-family:'Noto Serif JP',serif;font-weight:200;
+  font-size:11px;color:rgba(180,210,255,0.25);letter-spacing:2px;z-index:5;pointer-events:none;}
+.corner.tl{top:20px;left:24px;}
+.corner.tr{top:20px;right:24px;text-align:right;}
+
+/* Modal */
+.modal-bg{
+  position:fixed;inset:0;z-index:50;
+  display:flex;align-items:center;justify-content:center;
+  background:rgba(1,4,14,0.78);
+  backdrop-filter:blur(10px);
+  opacity:0;pointer-events:none;
+  transition:opacity 0.5s ease;
+  padding:20px;
+}
+.modal-bg.open{opacity:1;pointer-events:all;}
+
+.modal-box{
+  background:linear-gradient(145deg,#07111e,#050d1a,#030810);
+  border:1px solid rgba(180,210,255,0.18);
+  border-radius:4px;
+  max-width:580px;width:100%;
+  padding:44px 48px;
+  position:relative;
+  transform:translateY(24px) scale(0.97);
+  transition:transform 0.5s cubic-bezier(0.34,1.4,0.64,1), opacity 0.4s;
+  opacity:0;
+  box-shadow:0 0 80px rgba(10,40,100,0.5), inset 0 1px 0 rgba(255,255,255,0.03);
+}
+.modal-bg.open .modal-box{transform:translateY(0) scale(1);opacity:1;}
+
+/* Japanese corner decoration */
+.modal-box::before,.modal-box::after{
+  content:'';position:absolute;width:20px;height:20px;
+  border-color:rgba(180,210,255,0.35);border-style:solid;
+}
+.modal-box::before{top:10px;left:10px;border-width:1px 0 0 1px;}
+.modal-box::after{bottom:10px;right:10px;border-width:0 1px 1px 0;}
+
+.modal-close{
+  position:absolute;top:14px;right:18px;
+  background:none;border:none;
+  color:rgba(180,210,255,0.35);font-size:18px;
+  cursor:pointer;font-family:serif;
+  transition:color 0.2s;
+}
+.modal-close:hover{color:#fff;}
+
+.modal-jp-label{
+  font-family:'Noto Serif JP',serif;font-weight:200;
+  font-size:10px;letter-spacing:4px;
+  color:rgba(180,210,255,0.4);
+  margin-bottom:8px;text-transform:uppercase;
+}
+.modal-type-badge{
+  display:inline-block;
+  font-family:'Cormorant Garamond',serif;
+  font-size:11px;letter-spacing:3px;
+  color:#c8a84a;
+  border:1px solid rgba(200,168,74,0.3);
+  border-radius:2px;padding:3px 14px;
+  margin-bottom:18px;
+}
+.modal-icon{font-size:32px;margin-bottom:12px;display:block;}
+.modal-title{
+  font-family:'Cinzel',serif;font-weight:400;
+  font-size:clamp(16px,3vw,24px);
+  color:#e8f2ff;margin-bottom:10px;line-height:1.3;
+}
+.modal-divider{
+  width:50px;height:1px;
+  background:linear-gradient(90deg,transparent,rgba(180,210,255,0.3),transparent);
+  margin:0 0 16px;
+}
+.modal-desc{
+  font-family:'Cormorant Garamond',serif;font-weight:300;
+  font-size:15px;color:rgba(160,195,230,0.8);
+  line-height:1.9;margin-bottom:20px;
+}
+.modal-tags{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:22px;}
+.modal-tags span{
+  background:rgba(180,210,255,0.06);
+  border:1px solid rgba(180,210,255,0.15);
+  border-radius:2px;padding:4px 12px;
+  font-size:11px;color:rgba(180,210,255,0.7);
+  letter-spacing:1px;font-family:monospace;
+}
+.modal-link{
+  display:inline-block;
+  font-family:'Cormorant Garamond',serif;font-style:italic;font-weight:300;
+  font-size:14px;letter-spacing:2px;
+  color:rgba(200,168,74,0.85);
+  border-bottom:1px solid rgba(200,168,74,0.3);
+  text-decoration:none;padding-bottom:2px;
+  transition:all 0.3s;
+}
+.modal-link:hover{color:#fff;border-color:rgba(255,255,255,0.5);}
+
+/* Back btn */
+.back-btn{
+  position:fixed;top:18px;left:50%;transform:translateX(-50%);
+  z-index:6;
+  font-family:'Noto Serif JP',serif;font-weight:200;
+  font-size:11px;letter-spacing:4px;
+  color:rgba(180,210,255,0.3);
+  background:none;border:none;cursor:pointer;
+  transition:color 0.3s;
+}
+.back-btn:hover{color:rgba(180,210,255,0.8);}
+
+/* Tooltip */
+.tooltip{
+  position:fixed;z-index:20;pointer-events:none;
+  font-family:'Cormorant Garamond',serif;font-style:italic;font-weight:300;
+  font-size:13px;letter-spacing:2px;
+  color:rgba(220,235,255,0.9);
+  background:rgba(4,12,28,0.75);
+  border:1px solid rgba(180,210,255,0.2);
+  border-radius:2px;padding:6px 14px;
+  opacity:0;transition:opacity 0.25s;
+  backdrop-filter:blur(6px);
+  white-space:nowrap;
+}
+.tooltip.show{opacity:1;}
+</style>
+</head>
+<body>
+
+<canvas id="mainCanvas"></canvas>
+
+<div class="corner tl">ヴィニート &nbsp;·&nbsp; v1n33T</div>
+<div class="corner tr">作品集 &nbsp;·&nbsp; 2026</div>
+
+<button class="back-btn" id="backBtn">← 戻る &nbsp; Return</button>
+
+<div class="tooltip" id="tooltip"></div>
+
+<!-- Modal -->
+<div class="modal-bg" id="modalBg">
+  <div class="modal-box" id="modalBox">
+    <button class="modal-close" id="modalClose">✕</button>
+    <div class="modal-jp-label" id="mLabel"></div>
+    <span class="modal-icon" id="mIcon"></span>
+    <div class="modal-type-badge" id="mBadge"></div>
+    <div class="modal-title" id="mTitle"></div>
+    <div class="modal-divider"></div>
+    <div class="modal-desc" id="mDesc"></div>
+    <div class="modal-tags" id="mTags"></div>
+    <a class="modal-link" id="mLink" href="#" target="_blank"></a>
+  </div>
+</div>
+
+<script>
+// ═══════════════════ DATA ═══════════════════
+const PROJECTS = [
+  { icon:'🌑', badge:'MERN + AI', jp:'記憶の宮殿', title:'Ravenoir — AI Memory Vault',
+    desc:'A dark cinematic AI-powered vault where users store thoughts, emotions, secrets and memories forever. Features AI memory summarization, Raven AI assistant, secret vault system, smart search and immersive Framer Motion UI.',
+    tags:['React.js','Node.js','Express.js','MongoDB','AI Integration','Framer Motion','Vercel'],
+    link:'https://ravenoir-phi.vercel.app', linkText:'Open Ravenoir →' },
+  { icon:'📖', badge:'MERN Stack', jp:'記憶の日記', title:'Memoire — Cinematic Journal',
+    desc:'A cinematic journaling platform to preserve your most beautiful moments through immersive animations, aesthetic visuals, Cloudinary image uploads and a fully responsive modern architecture.',
+    tags:['React.js','Node.js','MongoDB','Cloudinary','Dark/Light Mode'],
+    link:'https://memoire-sepia.vercel.app', linkText:'Open Memoire →' },
+  { icon:'🛍️', badge:'Full Stack', jp:'夜の贅沢', title:'Nocturne — Luxury E-Commerce',
+    desc:'Premium full-stack luxury e-commerce with cinematic dark aesthetic. Real-world architecture: authentication, product & order management, admin controls, image uploads and an immersive shopping experience.',
+    tags:['React.js','Node.js','Express.js','MongoDB','JWT Auth','Admin Panel'],
+    link:'https://nocturne-e-commerce.vercel.app', linkText:'Open Nocturne →' },
+  { icon:'📋', badge:'MERN Stack', jp:'チームの力', title:'Team Task Manager',
+    desc:'Production-ready task management platform with JWT authentication, role-based access control, task assignment workflows and dashboard analytics. Built with reusable React components and clean REST API integration.',
+    tags:['React.js','JWT Auth','Role-Based Access','REST API','Dashboard Analytics'],
+    link:'', linkText:'' },
+  { icon:'💪', badge:'React', jp:'健康の道', title:'BMI Health Analyzer',
+    desc:'A beautiful, free BMI calculator offering detailed health analysis, visual indicators, pros & cons breakdown and personalized improvement roadmaps. Clean, meaningful and elegant health tool.',
+    tags:['React.js','Health Analytics','Responsive UI'],
+    link:'https://bmical-peach.vercel.app', linkText:'Open BMI Analyzer →' },
+  { icon:'🧩', badge:'Laravel + JS', jp:'形の創造', title:'FormCraft — Form Builder',
+    desc:'Interactive drag-and-drop Form Builder UI in Laravel Blade. Visually construct complex web forms, configure validation parameters per field and serialize the runtime data model into standard JSON schema.',
+    tags:['Laravel','JavaScript','Drag & Drop','JSON Schema','Blade Templates'],
+    link:'https://form-generator-self.vercel.app', linkText:'Open FormCraft →' },
+  { icon:'🩺', badge:'Machine Learning', jp:'心の科学', title:'Heart Disease Prediction',
+    desc:'Supervised ML project using multiple algorithms to analyse heart disease datasets and predict patient outcomes. Covers data preprocessing, feature engineering, model comparison and evaluation metrics.',
+    tags:['Python','Scikit-learn','Supervised ML','Pandas','Numpy'],
+    link:'', linkText:'' },
+  { icon:'🔬', badge:'Deep Learning', jp:'生命の光', title:'Breast Cancer Prediction',
+    desc:'CNN-based breast cancer classification model implemented in Java. Deep learning applied to medical imaging datasets for accurate early detection and classification of cancer cells.',
+    tags:['Java','CNN','Deep Learning','Medical Imaging'],
+    link:'', linkText:'' },
+  { icon:'🛒', badge:'Python', jp:'市場の心', title:'Grocery Store System',
+    desc:'Python-based inventory and billing management system with product records, customer management and automated billing operations. Clean backend logic with robust data handling.',
+    tags:['Python','Inventory Management','Billing System','CLI'],
+    link:'', linkText:'' },
+];
+
+const SKILLS = [
+  {name:'React.js',jp:'反応'},{name:'Node.js',jp:'節点'},{name:'MongoDB',jp:'基地'},
+  {name:'Express.js',jp:'急行'},{name:'JavaScript',jp:'言語'},{name:'Java',jp:'爪哇'},
+  {name:'Python',jp:'蛇'},{name:'Tailwind CSS',jp:'風'},  {name:'REST APIs',jp:'架け橋'},
+  {name:'JWT Auth',jp:'鍵'},{name:'Git / GitHub',jp:'版本'},{name:'DSA',jp:'構造'},
+  {name:'Framer Motion',jp:'動き'},{name:'Prompt Engineering',jp:'思考'},
+  {name:'C / C++',jp:'基礎'},{name:'Vercel · Render',jp:'空'},
+];
+
+const CERTS = [
+  { icon:'🎌', title:'Japanese Language — Marugoto A1-1', sub:'JF Japanese e-Learning Minato · June 2026' },
+  { icon:'📝', title:'Research Paper — 6G Communication', sub:'Published · "Unleash the Potential of 6G"' },
+  { icon:'🏛️', title:'Product Management — IIT Roorkee', sub:'Via Teachnook' },
+  { icon:'📣', title:'Marketing Intern Certificate', sub:'CORIZO' },
+  { icon:'📡', title:'Architecting Smart IoT Devices', sub:'Coursera' },
+  { icon:'📶', title:'5G Network Fundamentals', sub:'Coursera' },
+  { icon:'🧠', title:'Introduction to Psychology', sub:'Yale University · Coursera' },
+  { icon:'🏆', title:'Best Class Representative', sub:'Chandigarh University · 5th Semester' },
+  { icon:'🎖️', title:'Campus Ambassador', sub:'Teachnook & DevTown · Multiple times' },
+  { icon:'💼', title:'Multiple Offer Letters', sub:'Teachnook, Wayspire & others' },
+];
+
+const JOURNEY = [
+  { year:'2020', title:'Class X Completed', sub:'S.D. Public School, Narwana, Jind', icon:'🏫' },
+  { year:'2022', title:'Class XII — Science', sub:'S.D. Public School, Narwana', icon:'📚' },
+  { year:'2022', title:'BE-CSE Begins', sub:'Chandigarh University, Mohali', icon:'🎓' },
+  { year:'2023', title:'Campus Ambassador', sub:'Teachnook & DevTown', icon:'🌟' },
+  { year:'2024', title:'First MERN Projects', sub:'Memoire, Task Manager built', icon:'💻' },
+  { year:'2025', title:'AI Integration & Research', sub:'Ravenoir, 6G Paper Published', icon:'🤖' },
+  { year:'2026', title:'Japanese Certification', sub:'JF Minato · A1-1 Completed', icon:'🎌' },
+  { year:'2026', title:'Graduation', sub:'BE-CSE · Chandigarh University', icon:'🏆' },
+];
+
+// ═══════════════════ CANVAS SETUP ═══════════════════
+const canvas = document.getElementById('mainCanvas');
+const ctx = canvas.getContext('2d');
+let W, H, t = 0;
+let mouseX = -999, mouseY = -999;
+let hoveredItem = null;
+
+// Clickable items
+let swanItems = [], lotusItems = [], starItems = [], cloudItems = [];
+
+// Stars bg
+const bgStars = Array.from({length:300}, () => ({
+  x:Math.random(), y:Math.random()*0.65,
+  r:Math.random()*1.5+0.2,
+  a:Math.random()*0.8+0.2,
+  ph:Math.random()*Math.PI*2,
+  sp:Math.random()*0.8+0.3
+}));
+
+// Petals
+const petals = Array.from({length:40}, () => ({
+  x:Math.random(), y:Math.random(),
+  vx:(Math.random()-0.5)*0.0002,
+  vy:Math.random()*0.00035+0.00008,
+  r:Math.random()*3+1.5,
+  rot:Math.random()*Math.PI*2,
+  rotV:(Math.random()-0.5)*0.015,
+  ph:Math.random()*Math.PI*2,
+  a:Math.random()*0.3+0.08
+}));
+
+function resize(){
+  W = canvas.width = window.innerWidth;
+  H = canvas.height = window.innerHeight;
+  buildLayout();
+}
+
+function buildLayout(){
+  const horizonY = H * 0.58;
+
+  // Swans — in the water, spread out
+  // SWANS — spread across water, two rows
+  const waterH = H - horizonY;
+
+  swanItems = PROJECTS.map((p, i) => {
+    const cols = Math.ceil(PROJECTS.length / 2);
+    const row = i < cols ? 0 : 1;
+    const col = i % cols;
+    const totalInRow = row === 0 ? cols : PROJECTS.length - cols;
+    const spacing = W / (totalInRow + 1);
+    const x = spacing * (col + 1);
+    const y = row === 0
+      ? horizonY + waterH * 0.10
+      : horizonY + waterH * 0.28;
+    return { x, y, baseX:x, baseY:y, ph:Math.random()*Math.PI*2, sp:0.4+Math.random()*0.4,
+             dph:Math.random()*Math.PI*2, data:p, type:'swan', label:p.title.split('—')[0].trim() };
+  });
+
+  // LOTUS — same horizontal zone as swans BUT placed in the gaps BETWEEN swans
+  // Find midpoints between swan X positions for each row, and offset Y slightly
+  const row0Swans = swanItems.filter((_, i) => i < Math.ceil(PROJECTS.length / 2));
+  const row1Swans = swanItems.filter((_, i) => i >= Math.ceil(PROJECTS.length / 2));
+
+  lotusItems = CERTS.map((c, i) => {
+    // Place 5 lotuses between row0 swans, 5 between row1 swans
+    const inRow0 = i < 5;
+    const col = i % 5;
+    const refSwans = inRow0 ? row0Swans : row1Swans;
+
+    let cx;
+    if (refSwans.length > 1 && col < refSwans.length - 1) {
+      // midpoint between two consecutive swans
+      cx = (refSwans[col].baseX + refSwans[col + 1].baseX) / 2;
+    } else if (col === refSwans.length - 1) {
+      // after last swan
+      cx = refSwans[refSwans.length - 1].baseX + (W / (refSwans.length + 1)) * 0.55;
+    } else {
+      // before first swan
+      cx = refSwans[0].baseX * 0.45;
+    }
+    cx = Math.max(30, Math.min(W - 30, cx));
+
+    // Y: slightly below the corresponding swan row so they don't overlap
+    const baseY = inRow0
+      ? horizonY + waterH * 0.10
+      : horizonY + waterH * 0.28;
+    const cy = baseY + 55 + (Math.random() - 0.5) * 12; // 55px below swan center
+
+    return { x:cx, y:cy, baseX:cx, baseY:cy, ph:Math.random()*Math.PI*2,
+             data:c, type:'lotus', label:c.title };
+  });
+
+  // Stars — bright ones in sky = skills
+  starItems = SKILLS.map((s, i) => {
+    // cluster in the sky area
+    const angle = (i / SKILLS.length) * Math.PI * 2;
+    const dist = 0.08 + (i%4)*0.05;
+    const mx = 0.5, my = 0.22;
+    const x = (mx + Math.cos(angle)*dist*(1.8 + (i%3)*0.4))*W;
+    const y = (my + Math.sin(angle)*dist*(0.9 + (i%2)*0.3))*H;
+    return { x, y, ph:Math.random()*Math.PI*2, sp:0.4+Math.random()*0.6,
+             data:s, type:'star', label:s.name };
+  });
+
+  // Clouds — represent journey milestones
+  cloudItems = JOURNEY.map((j, i) => {
+    const xPos = i % 2 === 0
+      ? W*(0.06 + (Math.floor(i/2)/4)*0.08)
+      : W*(0.88 - (Math.floor(i/2)/4)*0.08);
+    const yPos = H*(0.08 + (Math.floor(i/2))*0.1);
+    return { x:xPos, y:yPos, baseX:xPos, baseY:yPos,
+             ph:Math.random()*Math.PI*2, data:j, type:'cloud', label:j.year+' · '+j.title };
+  });
+}
+
+// ═══════════════════ DRAWING ═══════════════════
+
+function drawSky(){
+  const sky = ctx.createLinearGradient(0,0,0,H*0.6);
+  sky.addColorStop(0,'#010208');
+  sky.addColorStop(0.25,'#020610');
+  sky.addColorStop(0.55,'#040d22');
+  sky.addColorStop(1,'#071838');
+  ctx.fillStyle = sky;
+  ctx.fillRect(0,0,W,H*0.65);
+}
+
+function drawBgStars(){
+  bgStars.forEach(s => {
+    const a = s.a*(0.5+0.5*Math.sin(t*s.sp+s.ph));
+    ctx.save();
+    ctx.globalAlpha = a;
+    ctx.fillStyle = '#c8dcff';
+    ctx.beginPath();
+    ctx.arc(s.x*W, s.y*H, s.r, 0, Math.PI*2);
+    ctx.fill();
+    if(s.r>1.1){
+      ctx.strokeStyle='rgba(200,220,255,0.45)';ctx.lineWidth=0.4;
+      ctx.beginPath();
+      ctx.moveTo(s.x*W-s.r*2.2,s.y*H);ctx.lineTo(s.x*W+s.r*2.2,s.y*H);
+      ctx.moveTo(s.x*W,s.y*H-s.r*2.2);ctx.lineTo(s.x*W,s.y*H+s.r*2.2);
+      ctx.stroke();
+    }
+    ctx.restore();
+  });
+}
+
+function drawMoon(){
+  const mx = W*0.5;
+  const moonR = Math.min(W,H)*0.2;
+  const horizonY = H*0.58;
+  // Moon center sits right at/above horizon so bottom half reflects in water
+  const my = horizonY - moonR*0.05;
+
+  // Multiple glow layers
+  for(let i=6;i>0;i--){
+    const g = ctx.createRadialGradient(mx,my,moonR*0.7,mx,my,moonR*(1+i*0.55));
+    g.addColorStop(0,`rgba(200,220,255,${0.03/i})`);
+    g.addColorStop(1,'rgba(0,0,0,0)');
+    ctx.fillStyle=g;
+    ctx.beginPath();
+    ctx.arc(mx,my,moonR*(1+i*0.55),0,Math.PI*2);
+    ctx.fill();
+  }
+
+  // Save/clip to draw moon with horizon cut
+  // Full moon above horizon
+  ctx.save();
+  const moonBody = ctx.createRadialGradient(mx-moonR*0.12,my-moonR*0.12,moonR*0.04,mx,my,moonR);
+  moonBody.addColorStop(0,'#ffffff');
+  moonBody.addColorStop(0.25,'#f2f6ff');
+  moonBody.addColorStop(0.55,'#dce8ff');
+  moonBody.addColorStop(0.82,'#c0d0f0');
+  moonBody.addColorStop(1,'#96b0d8');
+  ctx.fillStyle = moonBody;
+  ctx.beginPath();
+  ctx.arc(mx,my,moonR,0,Math.PI*2);
+  ctx.fill();
+
+  // Crater details (subtle)
+  ctx.globalAlpha=0.055;
+  ctx.fillStyle='#7080a0';
+  [[0.18,0.08,0.25],[-0.22,0.18,0.17],[0.08,-0.28,0.13],[-0.04,0.38,0.09],[0.32,-0.1,0.12]].forEach(([dx,dy,r])=>{
+    ctx.beginPath();ctx.arc(mx+dx*moonR,my+dy*moonR,r*moonR,0,Math.PI*2);ctx.fill();
+  });
+  ctx.restore();
+
+  // Inner bright core shine
+  const shine = ctx.createRadialGradient(mx-moonR*0.2,my-moonR*0.2,0,mx,my,moonR*0.6);
+  shine.addColorStop(0,'rgba(255,255,255,0.22)');
+  shine.addColorStop(1,'rgba(255,255,255,0)');
+  ctx.fillStyle=shine;
+  ctx.beginPath();
+  ctx.arc(mx,my,moonR,0,Math.PI*2);
+  ctx.fill();
+
+  // Moon reflection in water (below horizon)
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(0, horizonY, W, H - horizonY);
+  ctx.clip();
+
+  // Reflected moon — wavy, below horizon
+  const refY = horizonY + (horizonY - my); // mirror
+  ctx.globalAlpha = 0.35 + 0.05*Math.sin(t*1.5);
+  const refBody = ctx.createRadialGradient(mx,refY,0,mx,refY,moonR*0.9);
+  refBody.addColorStop(0,'rgba(220,235,255,0.7)');
+  refBody.addColorStop(0.5,'rgba(180,210,255,0.3)');
+  refBody.addColorStop(1,'rgba(100,150,220,0)');
+  ctx.fillStyle=refBody;
+  ctx.beginPath();
+  ctx.ellipse(mx, refY, moonR*0.85, moonR*0.35, 0, 0, Math.PI*2);
+  ctx.fill();
+  ctx.restore();
+}
+
+function drawClouds(){
+  // Atmospheric cloud banks
+  const cloudBands = [
+    {x:0.0,y:0.22,w:0.25,a:0.06},{x:0.75,y:0.26,w:0.28,a:0.07},
+    {x:0.05,y:0.40,w:0.2,a:0.04},{x:0.78,y:0.42,w:0.22,a:0.04},
+  ];
+  cloudBands.forEach(c=>{
+    ctx.save();
+    const drift = Math.sin(t*0.15+c.y*10)*0.008;
+    const cg=ctx.createRadialGradient((c.x+c.w*0.5+drift)*W,c.y*H,0,(c.x+c.w*0.5)*W,c.y*H,c.w*W*0.65);
+    cg.addColorStop(0,`rgba(170,195,240,${c.a})`);
+    cg.addColorStop(1,'rgba(0,0,0,0)');
+    ctx.fillStyle=cg;
+    ctx.beginPath();
+    ctx.ellipse((c.x+c.w*0.5+drift)*W,c.y*H,c.w*W*0.5,c.w*H*0.35,0,0,Math.PI*2);
+    ctx.fill();
+    ctx.restore();
+  });
+}
+
+function drawOcean(){
+  const hy = H*0.58;
+  const wGrad=ctx.createLinearGradient(0,hy,0,H);
+  wGrad.addColorStop(0,'#071838');
+  wGrad.addColorStop(0.35,'#050f26');
+  wGrad.addColorStop(0.7,'#030a18');
+  wGrad.addColorStop(1,'#020710');
+  ctx.fillStyle=wGrad;
+  ctx.fillRect(0,hy,W,H-hy);
+
+  // Moon light column
+  const mx=W*0.5;
+  const moonR=Math.min(W,H)*0.2;
+  const refW=moonR*0.6+Math.sin(t*1.1)*12;
+  const refG=ctx.createLinearGradient(mx,hy,mx,H);
+  refG.addColorStop(0,'rgba(220,235,255,0.45)');
+  refG.addColorStop(0.2,'rgba(180,210,255,0.28)');
+  refG.addColorStop(0.55,'rgba(140,180,240,0.1)');
+  refG.addColorStop(1,'rgba(80,120,200,0.02)');
+  ctx.save();
+  ctx.fillStyle=refG;
+  ctx.beginPath();
+  ctx.moveTo(mx-refW*0.3,hy);
+  ctx.bezierCurveTo(mx-refW*0.7,hy+H*0.08,mx-refW*1.1,H*0.65,mx-refW*0.25,H);
+  ctx.lineTo(mx+refW*0.25,H);
+  ctx.bezierCurveTo(mx+refW*1.1,H*0.65,mx+refW*0.7,hy+H*0.08,mx+refW*0.3,hy);
+  ctx.closePath();
+  ctx.fill();
+  ctx.restore();
+
+  // Waves
+  for(let w=0;w<14;w++){
+    const wy=hy+(H-hy)*(w/15)+6;
+    ctx.save();
+    ctx.strokeStyle=`rgba(120,160,220,${0.06-w*0.003})`;
+    ctx.lineWidth=0.65;
+    ctx.beginPath();
+    for(let x=0;x<=W;x+=5){
+      const y=wy+Math.sin(x*0.007+t*1.0+w*0.6)*2.2;
+      x===0?ctx.moveTo(x,y):ctx.lineTo(x,y);
+    }
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  // Water shimmer specks
+  for(let i=0;i<60;i++){
+    const sx=mx+Math.sin(i*1.9+t*0.7)*(55+i*9);
+    const sy=hy+12+i*((H-hy)/65)+Math.cos(i*0.8+t*1.1)*3;
+    const sa=(0.12+0.1*Math.sin(t*2.5+i))*(1-i/65);
+    ctx.save();
+    ctx.globalAlpha=sa;
+    ctx.fillStyle='#b8d0f0';
+    ctx.beginPath();
+    ctx.arc(sx,sy,0.9,0,Math.PI*2);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  // Horizon fog
+  const hFog=ctx.createLinearGradient(0,hy-10,0,hy+40);
+  hFog.addColorStop(0,'rgba(140,180,240,0)');
+  hFog.addColorStop(0.5,'rgba(140,180,240,0.07)');
+  hFog.addColorStop(1,'rgba(140,180,240,0)');
+  ctx.fillStyle=hFog;
+  ctx.fillRect(0,hy-10,W,50);
+}
+
+function drawPetals(){
+  petals.forEach(p=>{
+    p.x+=p.vx+Math.sin(t*0.4+p.ph)*0.00012;
+    p.y+=p.vy;
+    p.rot+=p.rotV;
+    if(p.y>1.05){p.y=-0.03;p.x=Math.random();}
+    ctx.save();
+    ctx.globalAlpha=p.a*0.55;
+    ctx.translate(p.x*W,p.y*H);
+    ctx.rotate(p.rot);
+    ctx.fillStyle='#b0c8e8';
+    ctx.beginPath();
+    ctx.ellipse(0,0,p.r,p.r*0.45,0,0,Math.PI*2);
+    ctx.fill();
+    ctx.restore();
+  });
+}
+
+// ── SWAN drawing ──
+function drawSwanAt(x, y, scale, hovered, phase, time){
+  ctx.save();
+  ctx.translate(x, y);
+  const s = scale * (hovered ? 1.22 : 1);
+  ctx.scale(s,s);
+
+  // Glow halo under
+  const gl=ctx.createRadialGradient(0,6,0,0,6,42);
+  gl.addColorStop(0, hovered?'rgba(255,250,230,0.22)':'rgba(210,228,255,0.1)');
+  gl.addColorStop(1,'rgba(0,0,0,0)');
+  ctx.fillStyle=gl;
+  ctx.beginPath();ctx.ellipse(0,10,42,11,0,0,Math.PI*2);ctx.fill();
+
+  const bob=Math.sin(time*1.6+phase)*1.8;
+  const wingAngle=Math.sin(time*2.0+phase)*(hovered?4:1.5);
+
+  ctx.save();ctx.translate(0,bob);
+
+  // Tail feathers
+  ctx.fillStyle=hovered?'#f8f5ef':'#ede8e0';
+  ctx.beginPath();
+  ctx.moveTo(4,10);
+  ctx.bezierCurveTo(-6,16,-14,20,-10,26);
+  ctx.bezierCurveTo(-4,30,4,24,6,16);
+  ctx.closePath();
+  ctx.fill();
+
+  // Left wing
+  ctx.save();ctx.rotate(-0.05+wingAngle*0.018);
+  ctx.fillStyle=hovered?'#ffffff':'#f5f2ec';
+  ctx.beginPath();
+  ctx.moveTo(-2,2);
+  ctx.bezierCurveTo(-18,-6-wingAngle*0.8,-34,0,-30,14);
+  ctx.bezierCurveTo(-22,22,-6,16,-2,10);
+  ctx.closePath();ctx.fill();
+  // Wing highlight
+  ctx.strokeStyle='rgba(255,255,255,0.6)';ctx.lineWidth=0.7;
+  ctx.beginPath();
+  ctx.moveTo(-6,4);ctx.bezierCurveTo(-16,0,-26,6,-24,14);ctx.stroke();
+  // Feather lines
+  ctx.strokeStyle='rgba(200,195,185,0.25)';ctx.lineWidth=0.5;
+  for(let f=0;f<4;f++){
+    ctx.beginPath();
+    ctx.moveTo(-6-f*4,6+f);ctx.quadraticCurveTo(-14-f*3,12+f,-10-f*3,18+f);
+    ctx.stroke();
+  }
+  ctx.restore();
+
+  // Right wing (mirror)
+  ctx.save();ctx.scale(-1,1);ctx.rotate(-0.05+wingAngle*0.018);
+  ctx.fillStyle=hovered?'#ffffff':'#f5f2ec';
+  ctx.beginPath();
+  ctx.moveTo(-2,2);
+  ctx.bezierCurveTo(-18,-6-wingAngle*0.8,-34,0,-30,14);
+  ctx.bezierCurveTo(-22,22,-6,16,-2,10);
+  ctx.closePath();ctx.fill();
+  ctx.strokeStyle='rgba(255,255,255,0.6)';ctx.lineWidth=0.7;
+  ctx.beginPath();
+  ctx.moveTo(-6,4);ctx.bezierCurveTo(-16,0,-26,6,-24,14);ctx.stroke();
+  ctx.restore();
+
+  // Body
+  const bodyGrad=ctx.createRadialGradient(-2,8,0,0,10,18);
+  bodyGrad.addColorStop(0,'#ffffff');
+  bodyGrad.addColorStop(0.5,hovered?'#f8f8ff':'#f0eee8');
+  bodyGrad.addColorStop(1,'#e0ddd5');
+  ctx.fillStyle=bodyGrad;
+  ctx.beginPath();
+  ctx.ellipse(0,10,18,10,0,0,Math.PI*2);
+  ctx.fill();
+  // Body sheen
+  ctx.fillStyle='rgba(255,255,255,0.35)';
+  ctx.beginPath();
+  ctx.ellipse(-4,6,8,4,-0.3,0,Math.PI*2);
+  ctx.fill();
+
+  // Neck — S-curve
+  ctx.fillStyle=hovered?'#ffffff':'#f5f2ea';
+  ctx.beginPath();
+  ctx.moveTo(3,2);
+  ctx.bezierCurveTo(8,-6,16,-16,13,-26);
+  ctx.bezierCurveTo(10,-32,5,-31,3,-26);
+  ctx.bezierCurveTo(4,-18,2,-8,2,2);
+  ctx.closePath();
+  ctx.fill();
+  // Neck sheen
+  ctx.strokeStyle='rgba(255,255,255,0.5)';ctx.lineWidth=0.8;
+  ctx.beginPath();
+  ctx.moveTo(5,-2);ctx.bezierCurveTo(9,-10,14,-18,12,-24);ctx.stroke();
+
+  // Head
+  const headGrad=ctx.createRadialGradient(10,-30,1,10,-30,7);
+  headGrad.addColorStop(0,'#ffffff');
+  headGrad.addColorStop(1,hovered?'#f0eef8':'#e8e4dc');
+  ctx.fillStyle=headGrad;
+  ctx.beginPath();
+  ctx.ellipse(10,-29,7,5.5,-0.25,0,Math.PI*2);
+  ctx.fill();
+
+  // Beak (orange)
+  ctx.fillStyle='#d4784a';
+  ctx.beginPath();
+  ctx.moveTo(15,-29);
+  ctx.lineTo(22,-28.5);
+  ctx.lineTo(15,-26.5);
+  ctx.closePath();
+  ctx.fill();
+  // Beak stripe
+  ctx.fillStyle='rgba(0,0,0,0.2)';
+  ctx.beginPath();
+  ctx.moveTo(15,-28.2);ctx.lineTo(22,-28.5);ctx.lineTo(22,-28);ctx.lineTo(15,-27.8);
+  ctx.closePath();ctx.fill();
+
+  // Eye
+  ctx.fillStyle='#1a2438';
+  ctx.beginPath();ctx.arc(12,-31,1.8,0,Math.PI*2);ctx.fill();
+  // Eye shine
+  ctx.fillStyle='rgba(255,255,255,0.85)';
+  ctx.beginPath();ctx.arc(12.6,-31.6,0.7,0,Math.PI*2);ctx.fill();
+
+  // Water ripple under
+  const ripA=0.08+0.04*Math.sin(time*2+phase);
+  ctx.strokeStyle=`rgba(180,210,240,${ripA})`;ctx.lineWidth=0.6;
+  ctx.beginPath();ctx.ellipse(0,16,26,5,0,0,Math.PI*2);ctx.stroke();
+  ctx.strokeStyle=`rgba(180,210,240,${ripA*0.5})`;
+  ctx.beginPath();ctx.ellipse(0,20,35,7,0,0,Math.PI*2);ctx.stroke();
+
+  // Reflection (below)
+  ctx.save();
+  ctx.globalAlpha=0.12+0.05*Math.sin(time*1.2);
+  ctx.scale(1,-0.28);ctx.translate(0,-22);
+  ctx.fillStyle='rgba(220,230,255,0.6)';
+  ctx.beginPath();ctx.ellipse(0,10,18,10,0,0,Math.PI*2);ctx.fill();
+  ctx.restore();
+
+  ctx.restore(); // bob
+  ctx.restore(); // main
+}
+
+// ── LOTUS drawing ──
+function drawLotusAt(x, y, scale, hovered, phase, time){
+  ctx.save();
+  ctx.translate(x, y);
+  const s = scale*(hovered?1.3:1);
+  ctx.scale(s,s);
+
+  const bob=Math.sin(time*0.9+phase)*1.2;
+  ctx.translate(0,bob);
+
+  const petalCount=8;
+  const petalColors = hovered
+    ? ['#ffffff','#f0f8ff','#e0f0ff']
+    : ['#e8f4ff','#d8ecf8','#c8e0f0'];
+
+  // Lily pad
+  ctx.save();
+  ctx.globalAlpha=0.7;
+  ctx.fillStyle='#1a3a2a';
+  ctx.beginPath();
+  ctx.arc(0,4,13,0.2,Math.PI*2-0.2);
+  ctx.lineTo(0,4);
+  ctx.closePath();
+  ctx.fill();
+  ctx.globalAlpha=0.3;
+  ctx.strokeStyle='#2a5a3a';ctx.lineWidth=0.5;
+  ctx.beginPath();ctx.moveTo(0,4);ctx.lineTo(-13,4);ctx.stroke();
+  ctx.restore();
+
+  // Outer petals
+  for(let i=0;i<petalCount;i++){
+    const angle=(i/petalCount)*Math.PI*2;
+    const openFactor=0.75+0.15*Math.sin(time*0.5+phase);
+    ctx.save();
+    ctx.rotate(angle);
+    ctx.fillStyle=petalColors[i%3];
+    ctx.globalAlpha=hovered?0.92:0.78;
+    ctx.beginPath();
+    ctx.moveTo(0,0);
+    ctx.bezierCurveTo(-4,-6,-3,-14*openFactor,0,-16*openFactor);
+    ctx.bezierCurveTo(3,-14*openFactor,4,-6,0,0);
+    ctx.closePath();
+    ctx.fill();
+    // Petal vein
+    ctx.strokeStyle='rgba(180,210,240,0.3)';ctx.lineWidth=0.4;
+    ctx.beginPath();ctx.moveTo(0,-2);ctx.lineTo(0,-13*openFactor);ctx.stroke();
+    ctx.restore();
+  }
+
+  // Inner petals
+  for(let i=0;i<6;i++){
+    const angle=(i/6)*Math.PI*2+Math.PI/6;
+    ctx.save();
+    ctx.rotate(angle);
+    ctx.fillStyle='#f0f8ff';
+    ctx.globalAlpha=hovered?0.98:0.88;
+    ctx.beginPath();
+    ctx.moveTo(0,0);
+    ctx.bezierCurveTo(-2.5,-4,-2,-10,0,-11);
+    ctx.bezierCurveTo(2,-10,2.5,-4,0,0);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  }
+
+  // Center stamens
+  ctx.fillStyle=hovered?'#fff8c0':'#ffe88a';
+  ctx.globalAlpha=hovered?1:0.9;
+  ctx.beginPath();ctx.arc(0,0,3.5,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='#ffd060';
+  ctx.beginPath();ctx.arc(0,0,2,0,Math.PI*2);ctx.fill();
+
+  // Glow
+  if(hovered){
+    const g=ctx.createRadialGradient(0,0,0,0,0,16);
+    g.addColorStop(0,'rgba(220,240,255,0.25)');
+    g.addColorStop(1,'rgba(0,0,0,0)');
+    ctx.globalAlpha=1;
+    ctx.fillStyle=g;
+    ctx.beginPath();ctx.arc(0,0,16,0,Math.PI*2);ctx.fill();
+  }
+
+  // Water ripple
+  ctx.strokeStyle=`rgba(160,200,240,${0.06+0.03*Math.sin(time*1.5+phase)})`;
+  ctx.lineWidth=0.5;
+  ctx.beginPath();ctx.ellipse(0,5,15,4,0,0,Math.PI*2);ctx.stroke();
+
+  ctx.restore();
+}
+
+// ── SKILL STAR drawing ──
+function drawSkillStarAt(x, y, scale, hovered, phase, time, label, jp){
+  const s=scale*(hovered?1.5:1);
+  const a=0.5+0.4*Math.sin(time*(0.4+Math.random()*0.1)+phase);
+  const r=s*(hovered?5:3);
+
+  ctx.save();
+  ctx.globalAlpha=hovered?0.95:a;
+
+  // Glow
+  if(hovered){
+    const g=ctx.createRadialGradient(x,y,0,x,y,20);
+    g.addColorStop(0,'rgba(255,255,200,0.3)');g.addColorStop(1,'rgba(0,0,0,0)');
+    ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,20,0,Math.PI*2);ctx.fill();
+  }
+
+  // Star cross
+  ctx.fillStyle=hovered?'#fffde0':'#d8e8ff';
+  ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();
+  ctx.strokeStyle=hovered?'rgba(255,245,150,0.8)':'rgba(210,230,255,0.5)';
+  ctx.lineWidth=hovered?0.8:0.4;
+  const len=r*(hovered?4:2.8);
+  ctx.beginPath();
+  ctx.moveTo(x-len,y);ctx.lineTo(x+len,y);
+  ctx.moveTo(x,y-len);ctx.lineTo(x,y+len);
+  ctx.stroke();
+  // Diagonal
+  ctx.globalAlpha*=0.5;
+  const dlen=len*0.65;
+  ctx.beginPath();
+  ctx.moveTo(x-dlen,y-dlen);ctx.lineTo(x+dlen,y+dlen);
+  ctx.moveTo(x+dlen,y-dlen);ctx.lineTo(x-dlen,y+dlen);
+  ctx.stroke();
+
+  if(hovered){
+    ctx.globalAlpha=0.85;
+    ctx.font=`300 11px 'Noto Serif JP',serif`;
+    ctx.fillStyle='#fffde0';
+    ctx.textAlign='center';
+    ctx.fillText(label,x,y-14);
+    ctx.font=`200 9px 'Noto Serif JP',serif`;
+    ctx.fillStyle='rgba(255,245,180,0.6)';
+    ctx.fillText(jp,x,y+20);
+  }
+  ctx.restore();
+}
+
+// ── CLOUD / JOURNEY drawing ──
+function drawCloudAt(x, y, scale, hovered, phase, time, data){
+  ctx.save();
+  const s=scale*(hovered?1.15:1);
+  const drift=Math.sin(time*0.3+phase)*4;
+  ctx.translate(x+drift, y);
+
+  const w=80*s, h=28*s;
+  ctx.globalAlpha=hovered?0.85:0.5;
+
+  // Cloud puffs
+  const col=hovered?'rgba(200,220,255,0.9)':'rgba(160,190,230,0.4)';
+  const puffs=[
+    [0,0,h*0.55],[w*0.22,-h*0.18,h*0.42],[w*0.5,-h*0.28,h*0.5],
+    [w*0.75,-h*0.15,h*0.42],[w,0,h*0.48]
+  ];
+  ctx.fillStyle=col;
+  puffs.forEach(([px,py,pr])=>{
+    ctx.beginPath();
+    ctx.arc(px-w*0.5,py,pr,0,Math.PI*2);
+    ctx.fill();
+  });
+  ctx.fillRect(-w*0.5,0,w,h*0.4);
+
+  // Year label
+  if(hovered){
+    ctx.globalAlpha=1;
+    ctx.font=`400 12px 'Cinzel',serif`;
+    ctx.fillStyle='#e8f2ff';
+    ctx.textAlign='center';
+    ctx.fillText(data.year,0,-8);
+    ctx.font=`300 10px 'Cormorant Garamond',serif`;
+    ctx.fillStyle='rgba(180,210,255,0.8)';
+    ctx.fillText(data.title,0,h*0.6+8);
+  } else {
+    ctx.globalAlpha=0.55;
+    ctx.font=`200 9px 'Noto Serif JP',serif`;
+    ctx.fillStyle='rgba(180,210,255,0.7)';
+    ctx.textAlign='center';
+    ctx.fillText(data.year,0,-4);
+  }
+  ctx.restore();
+}
+
+// ═══════════════════ MAIN DRAW ═══════════════════
+function draw(){
+  ctx.clearRect(0,0,W,H);
+  drawSky();
+  drawBgStars();
+  drawClouds();
+  drawMoon();
+
+  // Draw journey clouds (interactive)
+  cloudItems.forEach((c,i)=>{
+    const hov=hoveredItem&&hoveredItem.type==='cloud'&&hoveredItem.idx===i;
+    drawCloudAt(c.x,c.y,1,hov,c.ph,t,c.data);
+  });
+
+  // Draw skill stars (interactive)
+  starItems.forEach((s,i)=>{
+    const hov=hoveredItem&&hoveredItem.type==='star'&&hoveredItem.idx===i;
+    const sp=s.sp||0.5;
+    const a=0.4+0.4*Math.sin(t*sp+s.ph);
+    drawSkillStarAt(s.x,s.y,1,hov,s.ph,t,s.data.name,s.data.jp);
+  });
+
+  drawOcean();
+  drawPetals();
+
+  // Draw lotus (certs) in water
+  lotusItems.forEach((l,i)=>{
+    const hov=hoveredItem&&hoveredItem.type==='lotus'&&hoveredItem.idx===i;
+    const floatY=l.baseY+Math.sin(t*0.6+l.ph)*3;
+    l.y=floatY;
+    drawLotusAt(l.x,l.y,1,hov,l.ph,t);
+    // Label on hover
+    if(hov){
+      ctx.save();
+      ctx.globalAlpha=0.9;
+      ctx.font=`300 11px 'Cormorant Garamond',serif`;
+      ctx.fillStyle='rgba(220,240,255,0.9)';
+      ctx.textAlign='center';
+      ctx.fillText(l.data.title,l.x,l.y-26);
+      ctx.restore();
+    }
+  });
+
+  // Draw swans in water
+  swanItems.forEach((sw,i)=>{
+    const hov=hoveredItem&&hoveredItem.type==='swan'&&hoveredItem.idx===i;
+    const floatX=sw.baseX+Math.sin(t*0.28+sw.dph)*10;
+    const floatY=sw.baseY+Math.sin(t*sw.sp+sw.ph)*5;
+    sw.x=floatX; sw.y=floatY;
+    drawSwanAt(sw.x,sw.y,1,hov,sw.ph,t);
+    // Name below swan
+    ctx.save();
+    ctx.globalAlpha=hov?0.95:0.5;
+    ctx.font=hov?`400 11px 'Cinzel',serif`:`200 10px 'Cormorant Garamond',serif`;
+    ctx.fillStyle=hov?'#fffde0':'rgba(180,210,255,0.6)';
+    ctx.textAlign='center';
+    const shortName=sw.data.title.split('—')[0].trim();
+    ctx.fillText(shortName,sw.x,sw.y+38);
+    if(hov){
+      ctx.font=`200 9px 'Cormorant Garamond',serif`;
+      ctx.fillStyle='rgba(212,168,74,0.85)';
+      ctx.fillText(sw.data.jp,sw.x,sw.y+51);
+    }
+    ctx.restore();
+  });
+}
+
+function loop(ts){
+  t=ts*0.001;
+  draw();
+  requestAnimationFrame(loop);
+}
+
+// ═══════════════════ HIT DETECTION ═══════════════════
+function getHitRadius(type){
+  return type==='swan'?38:type==='lotus'?22:type==='star'?18:50;
+}
+
+function findHovered(mx,my){
+  const allItems=[
+    ...swanItems.map((s,i)=>({...s,idx:i})),
+    ...lotusItems.map((s,i)=>({...s,idx:i})),
+    ...starItems.map((s,i)=>({...s,idx:i})),
+    ...cloudItems.map((s,i)=>({...s,idx:i})),
+  ];
+  for(const item of allItems){
+    const dx=mx-item.x, dy=my-item.y;
+    if(Math.sqrt(dx*dx+dy*dy)<getHitRadius(item.type)) return item;
+  }
+  return null;
+}
+
+canvas.addEventListener('mousemove', e=>{
+  const r=canvas.getBoundingClientRect();
+  mouseX=e.clientX-r.left; mouseY=e.clientY-r.top;
+  hoveredItem=findHovered(mouseX,mouseY);
+  canvas.style.cursor=hoveredItem?'pointer':'default';
+
+  // Tooltip
+  const tip=document.getElementById('tooltip');
+  if(hoveredItem){
+    let text='';
+    if(hoveredItem.type==='swan') text='🦢 '+hoveredItem.data.title.split('—')[0].trim();
+    else if(hoveredItem.type==='lotus') text='🪷 '+hoveredItem.data.title;
+    else if(hoveredItem.type==='star') text='✦ '+hoveredItem.data.name;
+    else if(hoveredItem.type==='cloud') text='☁️ '+hoveredItem.data.year+' · '+hoveredItem.data.title;
+    tip.textContent=text;
+    tip.style.left=(e.clientX+14)+'px';
+    tip.style.top=(e.clientY-28)+'px';
+    tip.classList.add('show');
+  } else {
+    tip.classList.remove('show');
+  }
+});
+
+canvas.addEventListener('click', e=>{
+  const r=canvas.getBoundingClientRect();
+  const item=findHovered(e.clientX-r.left,e.clientY-r.top);
+  if(item) openModal(item);
+});
+
+canvas.addEventListener('touchstart', e=>{
+  e.preventDefault();
+  const r=canvas.getBoundingClientRect();
+  const t=e.touches[0];
+  const item=findHovered(t.clientX-r.left,t.clientY-r.top);
+  if(item) openModal(item);
+},{passive:false});
+
+// ═══════════════════ MODAL ═══════════════════
+function openModal(item){
+  const bg=document.getElementById('modalBg');
+  if(item.type==='swan'){
+    const d=item.data;
+    document.getElementById('mLabel').textContent=d.jp+' — Project';
+    document.getElementById('mIcon').textContent=d.icon;
+    document.getElementById('mBadge').textContent=d.badge;
+    document.getElementById('mTitle').textContent=d.title;
+    document.getElementById('mDesc').textContent=d.desc;
+    document.getElementById('mTags').innerHTML=d.tags.map(t=>`<span>${t}</span>`).join('');
+    const ml=document.getElementById('mLink');
+    if(d.link){ml.href=d.link;ml.textContent=d.linkText;ml.style.display='inline';}
+    else ml.style.display='none';
+  }
+  else if(item.type==='lotus'){
+    const d=item.data;
+    document.getElementById('mLabel').textContent='蓮の花 — Certificate & Achievement';
+    document.getElementById('mIcon').textContent=d.icon;
+    document.getElementById('mBadge').textContent='ACHIEVEMENT';
+    document.getElementById('mTitle').textContent=d.title;
+    document.getElementById('mDesc').textContent=d.sub;
+    document.getElementById('mTags').innerHTML='';
+    document.getElementById('mLink').style.display='none';
+  }
+  else if(item.type==='star'){
+    const d=item.data;
+    document.getElementById('mLabel').textContent='星 — Technical Skill';
+    document.getElementById('mIcon').textContent='✦';
+    document.getElementById('mBadge').textContent='SKILL';
+    document.getElementById('mTitle').textContent=d.name+' / '+d.jp;
+    document.getElementById('mDesc').textContent='A core technical skill in Vineet\'s toolkit, applied across multiple production projects and real-world applications.';
+    document.getElementById('mTags').innerHTML='';
+    document.getElementById('mLink').style.display='none';
+  }
+  else if(item.type==='cloud'){
+    const d=item.data;
+    document.getElementById('mLabel').textContent='雲の旅 — Journey Milestone';
+    document.getElementById('mIcon').textContent=d.icon;
+    document.getElementById('mBadge').textContent=d.year;
+    document.getElementById('mTitle').textContent=d.title;
+    document.getElementById('mDesc').textContent=d.sub;
+    document.getElementById('mTags').innerHTML='';
+    document.getElementById('mLink').style.display='none';
+  }
+  bg.classList.add('open');
+}
+
+document.getElementById('modalClose').addEventListener('click',()=>{
+  document.getElementById('modalBg').classList.remove('open');
+});
+document.getElementById('modalBg').addEventListener('click',e=>{
+  if(e.target===document.getElementById('modalBg'))
+    document.getElementById('modalBg').classList.remove('open');
+});
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape') document.getElementById('modalBg').classList.remove('open');
+});
+
+// ═══════════════════ INIT ═══════════════════
+resize();
+window.addEventListener('resize',resize);
+requestAnimationFrame(loop);
+
+// Back button with fade transition
+const transOv = document.createElement('div');
+transOv.style.cssText = 'position:fixed;inset:0;background:#000;opacity:0;z-index:200;pointer-events:none;transition:opacity 1.1s ease;';
+document.body.appendChild(transOv);
+
+document.getElementById('backBtn').addEventListener('click', () => {
+  transOv.style.pointerEvents = 'all';
+  transOv.style.opacity = '1';
+  setTimeout(() => {
+    // try relative first, works for both local and deployed
+    const base = window.location.href.replace(/main\.html.*$/, '');
+    window.location.href = base + 'index.html';
+  }, 1150);
+});
+
+// Fade in on load
+window.addEventListener('load', () => {
+  transOv.style.opacity = '1';
+  transOv.style.pointerEvents = 'none';
+  setTimeout(() => { transOv.style.opacity = '0'; }, 80);
+});
+</script>
+</body>
+</html>
